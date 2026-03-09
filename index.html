@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Base64 Tools — RBeverything</title>
+    <meta
+      name="description"
+      content="Free online Base64 tools: Encode, Decode, URL Safe, Image, File. Fast, secure, developer-friendly."
+    />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.bunny.net" />
+    <link
+      href="https://fonts.bunny.net/css?family=outfit:300,400,500,600,700,800|jetbrains-mono:400"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Outfit", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              primary: "#3b82f6",
+              secondary: "#10b981",
+              dark: "#0f172a",
+              darker: "#020617",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+
+    <!-- Alpine.js -->
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+
+    <!-- Base64 Tools CSS -->
+    <link rel="stylesheet" href="./assets/css/base64.css" />
+  </head>
+
+  <body
+    class="antialiased font-sans selection:bg-blue-500 selection:text-white bg-slate-950 text-slate-100"
+  >
+    <!-- ─── HEADER ──────────────────────────────────────────────────────── -->
+    <header
+      class="fixed top-0 inset-x-0 z-50 border-b border-white/5 bg-slate-950/80 backdrop-blur-md"
+    >
+      <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <!-- Logo -->
+          <a
+            href="https://rbeverything.com"
+            class="flex items-center gap-2 group"
+          >
+            <div
+              class="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white text-sm font-bold"
+            >
+              RB
+            </div>
+            <span
+              class="font-bold text-white group-hover:text-blue-400 transition-colors"
+            >
+              RBeverything
+              <span class="text-slate-500 font-normal ml-1">/ Base64</span>
+            </span>
+          </a>
+
+          <!-- Nav links -->
+          <nav class="hidden md:flex items-center gap-6 text-sm text-slate-400">
+            <a
+              href="https://rbeverything.com"
+              class="hover:text-white transition-colors"
+              >Home</a
+            >
+            <a
+              href="https://rbeverything.com/insights"
+              class="hover:text-white transition-colors"
+              >Insights</a
+            >
+            <a
+              href="https://rbeverything.com/dashboard"
+              class="hover:text-white transition-colors"
+              >Dashboard</a
+            >
+          </nav>
+
+          <!-- Status badge -->
+          <div
+            class="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full"
+          >
+            <span
+              class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+            ></span>
+            Live
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ─── MAIN ─────────────────────────────────────────────────────────── -->
+    <main
+      class="min-h-[calc(100vh-160px)] pt-24 relative overflow-x-hidden flex flex-col"
+      x-data="base64App()"
+      x-init="init()"
+    >
+      <!-- Background decorations -->
+      <div
+        class="absolute top-0 inset-x-0 h-[500px] bg-gradient-to-b from-blue-900/20 to-transparent pointer-events-none"
+      ></div>
+      <div
+        class="absolute -top-40 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute top-60 -left-20 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <div
+        class="max-w-screen-xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12 relative z-10 flex-1"
+      >
+        <!-- ─── Page title ──────────────────────────────────────────── -->
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-bold tracking-widest uppercase mb-2"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"
+              ></span>
+              Dev Utilities
+            </div>
+            <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+              Base64 <span class="clip-text-gradient">Tools</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- ─── Loading state ───────────────────────────────────────── -->
+        <template x-if="loading">
+          <div
+            class="flex items-center justify-center py-20 gap-3 text-slate-500"
+          >
+            <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              ></path>
+            </svg>
+            <span class="text-sm">Loading tools...</span>
+          </div>
+        </template>
+
+        <!-- ─── Error fetching tools ────────────────────────────────── -->
+        <template x-if="!loading && loadError">
+          <div
+            class="rounded-xl border border-red-500/40 bg-red-500/10 px-5 py-4 text-red-200 mb-6"
+          >
+            <div class="font-semibold mb-1">Could not load tools</div>
+            <p class="text-sm font-mono" x-text="loadError"></p>
+          </div>
+        </template>
+
+        <!-- ─── Mobile: horizontal scrollable tabs ──────────────────── -->
+        <template x-if="!loading && !loadError">
+          <div>
+            <div
+              id="spa-mobile-tabs"
+              class="lg:hidden flex overflow-x-auto whitespace-nowrap space-x-2 pb-4 mb-4 scrollbar-hide cursor-grab active:cursor-grabbing select-none"
+            >
+              <template x-for="tool in activeTools" :key="tool.slug">
+                <button
+                  :data-spa-item="tool.slug"
+                  :data-spa-category="tool.category"
+                  @click="loadTool(tool.slug)"
+                  :class="activeTool?.slug === tool.slug ? 'spa-item-active spa-mobile-tab' : 'spa-mobile-tab'"
+                  class="bg-slate-800/60 border border-white/5 text-slate-300 px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+                  x-text="tool.name"
+                ></button>
+              </template>
+            </div>
+
+            <!-- ─── SPA App Layout ──────────────────────────────── -->
+            <div class="flex gap-6 items-start relative">
+              <!-- ─── Sidebar (desktop only) ──────────────────── -->
+              <aside
+                class="sticky top-24 left-0 z-auto h-auto w-64 xl:w-72 hidden lg:flex flex-col bg-transparent"
+              >
+                <div
+                  class="flex-1 overflow-y-auto px-3 pb-6 space-y-5 scrollbar-hide"
+                >
+                  <!-- Category filter pills -->
+                  <div class="flex flex-wrap gap-1.5 pb-1">
+                    <button
+                      @click="setCategory('all')"
+                      :class="activeCategory === 'all' ? 'spa-cat-active' : 'spa-cat-inactive'"
+                      class="text-xs px-3 py-1 rounded-full border font-medium transition-all duration-150"
+                    >
+                      All
+                    </button>
+                    <template x-for="cat in categories" :key="cat">
+                      <button
+                        @click="setCategory(cat)"
+                        :class="activeCategory === cat ? 'spa-cat-active' : 'spa-cat-inactive'"
+                        class="text-xs px-3 py-1 rounded-full border font-medium transition-all duration-150"
+                        x-text="capitalize(cat)"
+                      ></button>
+                    </template>
+                  </div>
+
+                  <!-- Tool list, grouped by category -->
+                  <template x-if="tools.length === 0">
+                    <p class="text-sm text-slate-500 px-2">
+                      No tools available.
+                    </p>
+                  </template>
+
+                  <template x-for="[cat, group] in groupedTools" :key="cat">
+                    <div
+                      x-show="activeCategory === 'all' || activeCategory === cat"
+                    >
+                      <p
+                        class="text-[10px] font-bold uppercase tracking-widest text-slate-600 px-2 mb-1"
+                        x-text="capitalize(cat)"
+                      ></p>
+                      <ul class="space-y-0.5">
+                        <template x-for="tool in group" :key="tool.slug">
+                          <li>
+                            <a
+                              :href="'#' + tool.slug"
+                              @click.prevent="loadTool(tool.slug)"
+                              :class="[
+                                                            'spa-sidebar-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer group',
+                                                            activeTool?.slug === tool.slug ? 'spa-item-active spa-sidebar-item' : '',
+                                                            !tool.has_api_url ? 'opacity-40 pointer-events-none' : ''
+                                                        ]"
+                            >
+                              <span
+                                class="flex items-center justify-center w-8 h-8 rounded-lg bg-slate-800 text-slate-400 shrink-0 group-hover:bg-blue-500/20 group-hover:text-blue-400 transition-colors"
+                              >
+                                <i
+                                  :data-feather="tool.icon || 'box'"
+                                  class="w-3.5 h-3.5"
+                                ></i>
+                              </span>
+                              <span class="truncate" x-text="tool.name"></span>
+                              <template x-if="!tool.has_api_url">
+                                <span
+                                  class="ml-auto text-[9px] uppercase tracking-wide bg-slate-700 text-slate-400 px-1.5 py-0.5 rounded"
+                                  >Soon</span
+                                >
+                              </template>
+                            </a>
+                          </li>
+                        </template>
+                      </ul>
+                    </div>
+                  </template>
+                </div>
+              </aside>
+
+              <!-- ─── Content panel ───────────────────────────── -->
+              <section class="flex-1 min-w-0">
+                <!-- Welcome splash -->
+                <div
+                  x-show="!activeTool && !panelLoading"
+                  class="text-center py-10 md:py-20"
+                >
+                  <div
+                    class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-blue-500/10 border border-blue-500/20 text-blue-400 mb-6"
+                  >
+                    <i data-feather="zap" class="w-10 h-10"></i>
+                  </div>
+                  <h2 class="text-2xl font-bold text-white mb-2">
+                    Select a tool to begin
+                  </h2>
+                  <p
+                    class="text-slate-400 max-w-sm mx-auto text-sm leading-relaxed"
+                  >
+                    Choose a tool from the sidebar (or tabs above on mobile) to
+                    get started.
+                  </p>
+                  <div
+                    class="mt-8 inline-flex items-center gap-2 text-xs text-slate-600"
+                  >
+                    <i data-feather="arrow-left" class="w-3 h-3"></i>
+                    <span
+                      x-text="activeTools.length + ' tools available'"
+                    ></span>
+                  </div>
+                </div>
+
+                <!-- Loading skeleton for panel -->
+                <template x-if="panelLoading">
+                  <div class="spa-skeleton animate-pulse space-y-6">
+                    <div class="flex items-center gap-4 mb-6">
+                      <div class="w-12 h-12 rounded-2xl bg-slate-700/60"></div>
+                      <div class="flex-1 space-y-2">
+                        <div class="h-3 w-24 rounded bg-slate-700/60"></div>
+                        <div class="h-6 w-48 rounded bg-slate-700/60"></div>
+                      </div>
+                    </div>
+                    <div class="grid gap-6 lg:grid-cols-2">
+                      <div
+                        class="glass-card rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3"
+                      >
+                        <div class="h-4 w-20 rounded bg-slate-700/60"></div>
+                        <div class="h-32 rounded-lg bg-slate-700/40"></div>
+                        <div class="h-10 w-28 rounded-lg bg-slate-700/40"></div>
+                      </div>
+                      <div
+                        class="glass-card rounded-2xl border border-white/10 bg-slate-900/60 p-6 space-y-3"
+                      >
+                        <div class="h-4 w-20 rounded bg-slate-700/60"></div>
+                        <div class="h-24 rounded-lg bg-slate-700/40"></div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <!-- ─── Tool panel ──────────────────────────── -->
+                <template x-if="activeTool && !panelLoading">
+                  <div class="spa-panel">
+                    <!-- Tool Header -->
+                    <div class="flex items-center gap-4 mb-6">
+                      <div
+                        class="flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-400 shrink-0"
+                      >
+                        <i
+                          :data-feather="activeTool.icon || 'code'"
+                          class="w-6 h-6"
+                        ></i>
+                      </div>
+                      <div>
+                        <div
+                          class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-bold tracking-widest uppercase mb-1"
+                        >
+                          <span
+                            class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"
+                          ></span>
+                          <span
+                            x-text="capitalize(activeTool.category || 'tool')"
+                          ></span>
+                        </div>
+                        <h2
+                          class="text-2xl font-extrabold tracking-tight text-white"
+                          x-text="activeTool.name"
+                        ></h2>
+                        <p
+                          class="text-sm text-slate-400 mt-0.5"
+                          x-show="activeTool.description"
+                          x-text="activeTool.description"
+                        ></p>
+                      </div>
+                    </div>
+
+                    <!-- Two-column layout -->
+                    <div
+                      class="grid gap-6 lg:grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+                    >
+                      <!-- Left: Request form -->
+                      <div
+                        class="glass-card rounded-2xl border border-white/10 bg-slate-900/60 p-6 flex flex-col min-w-0"
+                      >
+                        <h3 class="text-base font-semibold text-slate-200 mb-4">
+                          Request
+                        </h3>
+
+                        <form @submit.prevent="submitForm" class="space-y-4">
+                          <template
+                            x-for="param in requestParams"
+                            :key="param.field_key"
+                          >
+                            <div>
+                              <!-- Label -->
+                              <template x-if="param.field_type !== 'hidden'">
+                                <label
+                                  :for="'f-' + param.field_key"
+                                  class="block text-sm font-medium text-slate-200 mb-1"
+                                >
+                                  <span x-text="param.field_label"></span>
+                                  <span
+                                    x-show="!param.is_required"
+                                    class="text-slate-500 font-normal"
+                                  >
+                                    (optional)</span
+                                  >
+                                </label>
+                              </template>
+
+                              <!-- textarea -->
+                              <template x-if="param.field_type === 'textarea'">
+                                <textarea
+                                  :id="'f-' + param.field_key"
+                                  :name="param.field_key"
+                                  rows="5"
+                                  class="base64-input"
+                                  :placeholder="param.placeholder || ''"
+                                  :required="param.is_required"
+                                  x-model="formData[param.field_key]"
+                                >
+                                </textarea>
+                              </template>
+
+                              <!-- text -->
+                              <template x-if="param.field_type === 'text'">
+                                <input
+                                  type="text"
+                                  :id="'f-' + param.field_key"
+                                  :name="param.field_key"
+                                  class="base64-input"
+                                  :placeholder="param.placeholder || ''"
+                                  :required="param.is_required"
+                                  x-model="formData[param.field_key]"
+                                />
+                              </template>
+
+                              <!-- file -->
+                              <template x-if="param.field_type === 'file'">
+                                <input
+                                  type="file"
+                                  :id="'f-' + param.field_key"
+                                  :name="param.field_key"
+                                  class="block w-full text-sm text-slate-200 file:mr-3 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-500"
+                                  :required="param.is_required"
+                                  @change="formFiles[param.field_key] = $event.target.files[0]"
+                                />
+                              </template>
+
+                              <!-- select -->
+                              <template x-if="param.field_type === 'select'">
+                                <select
+                                  :id="'f-' + param.field_key"
+                                  :name="param.field_key"
+                                  class="base64-input"
+                                  :required="param.is_required"
+                                  x-model="formData[param.field_key]"
+                                >
+                                  <template
+                                    x-if="param.options"
+                                    x-for="[val, label] in Object.entries(param.options || {})"
+                                    :key="val"
+                                  >
+                                    <option
+                                      :value="val"
+                                      x-text="label"
+                                    ></option>
+                                  </template>
+                                </select>
+                              </template>
+
+                              <!-- hidden -->
+                              <template x-if="param.field_type === 'hidden'">
+                                <input
+                                  type="hidden"
+                                  :name="param.field_key"
+                                  :value="param.default_value || ''"
+                                  x-model="formData[param.field_key]"
+                                />
+                              </template>
+
+                              <!-- Helper text -->
+                              <p
+                                x-show="param.helper_text && param.field_type !== 'hidden'"
+                                x-text="param.helper_text"
+                                class="mt-1 text-xs text-slate-500"
+                              ></p>
+                            </div>
+                          </template>
+
+                          <!-- Submit button -->
+                          <button
+                            type="submit"
+                            :disabled="submitting"
+                            class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-blue-600 text-sm font-semibold text-white hover:bg-blue-500 active:scale-95 transition-all duration-150 gap-2 w-full sm:w-auto disabled:opacity-60 disabled:cursor-not-allowed"
+                          >
+                            <i
+                              :data-feather="activeTool.icon || 'play'"
+                              class="w-4 h-4"
+                            ></i>
+                            <span x-text="submitLabel"></span>
+                          </button>
+                        </form>
+                      </div>
+
+                      <!-- Right: Response display -->
+                      <div
+                        class="glass-card rounded-2xl border border-white/10 bg-slate-900/60 p-6 flex flex-col min-w-0"
+                      >
+                        <h3 class="text-base font-semibold text-slate-200 mb-4">
+                          Response
+                        </h3>
+
+                        <!-- Empty state -->
+                        <template x-if="!result && !submitError && !submitting">
+                          <p class="text-sm text-slate-500 text-center mt-4">
+                            Submit the form to see the result.
+                          </p>
+                        </template>
+
+                        <!-- Submitting -->
+                        <template x-if="submitting">
+                          <div
+                            class="flex items-center gap-2 text-slate-400 text-sm mt-4"
+                          >
+                            <svg
+                              class="w-4 h-4 animate-spin"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                              ></circle>
+                              <path
+                                class="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                              ></path>
+                            </svg>
+                            <span x-text="submitLabel"></span>
+                          </div>
+                        </template>
+
+                        <!-- Error -->
+                        <template x-if="submitError">
+                          <div
+                            class="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+                          >
+                            <div class="font-semibold mb-1">Error</div>
+                            <p
+                              class="font-mono opacity-90"
+                              x-text="submitError"
+                            ></p>
+                          </div>
+                        </template>
+
+                        <!-- Download success toast -->
+                        <template x-if="downloadSuccess">
+                          <div
+                            class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+                          >
+                            <div class="font-semibold mb-1">Download ready</div>
+                            <p>
+                              File saved to your downloads folder:
+                              <span
+                                class="font-mono"
+                                x-text="downloadFilename"
+                              ></span>
+                            </p>
+                          </div>
+                        </template>
+
+                        <!-- Result fields (from responseParams) -->
+                        <template x-if="result && responseParams.length > 0">
+                          <div class="space-y-4">
+                            <template
+                              x-for="param in responseParams"
+                              :key="param.field_key"
+                            >
+                              <div
+                                x-show="getResultValue(param.field_key) !== null && getResultValue(param.field_key) !== undefined"
+                              >
+                                <div
+                                  class="flex items-center justify-between mb-1"
+                                >
+                                  <span
+                                    class="text-xs font-semibold text-slate-400 uppercase tracking-wider"
+                                    x-text="param.field_label"
+                                  ></span>
+                                  <template
+                                    x-if="['code','string','json'].includes(param.field_type)"
+                                  >
+                                    <button
+                                      type="button"
+                                      @click="copyValue(param.field_key, $el)"
+                                      class="text-xs text-blue-400 hover:text-blue-300 transition-colors shrink-0"
+                                    >
+                                      Copy
+                                    </button>
+                                  </template>
+                                </div>
+                                <!-- string / code / json -->
+                                <template
+                                  x-if="['string','code','json'].includes(param.field_type)"
+                                >
+                                  <pre
+                                    :id="'result-' + param.field_key"
+                                    class="base64-result-pre"
+                                    x-text="formatValue(param.field_key, param.field_type)"
+                                  ></pre>
+                                </template>
+                                <!-- image_preview -->
+                                <template
+                                  x-if="param.field_type === 'image_preview'"
+                                >
+                                  <div>
+                                    <div
+                                      class="rounded-lg bg-slate-800/60 border border-white/5 p-3"
+                                    >
+                                      <img
+                                        :src="imgSrc(param.field_key)"
+                                        alt="Preview"
+                                        class="max-w-full rounded-md max-h-64 mx-auto"
+                                      />
+                                    </div>
+                                    <pre
+                                      class="base64-result-pre mt-2 max-h-24 overflow-auto"
+                                      x-text="getResultValue(param.field_key)"
+                                    ></pre>
+                                  </div>
+                                </template>
+                                <!-- download_link -->
+                                <template
+                                  x-if="param.field_type === 'download_link'"
+                                >
+                                  <a
+                                    :href="getResultValue(param.field_key)"
+                                    download
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-sm font-medium hover:bg-emerald-600/30 transition-colors break-all"
+                                  >
+                                    <i
+                                      data-feather="download"
+                                      class="w-4 h-4 shrink-0"
+                                    ></i>
+                                    Download file
+                                  </a>
+                                </template>
+                                <!-- helper -->
+                                <p
+                                  x-show="param.helper_text"
+                                  x-text="param.helper_text"
+                                  class="mt-1 text-xs text-slate-500"
+                                ></p>
+                              </div>
+                            </template>
+                          </div>
+                        </template>
+
+                        <!-- Raw fallback if no responseParams defined -->
+                        <template x-if="result && responseParams.length === 0">
+                          <pre
+                            class="base64-result-pre max-w-full overflow-x-auto"
+                            x-text="typeof result === 'string' ? result : JSON.stringify(result, null, 2)"
+                          ></pre>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+              </section>
+            </div>
+          </div>
+        </template>
+      </div>
+    </main>
+
+    <!-- ─── FOOTER ──────────────────────────────────────────────────────── -->
+    <footer class="border-t border-white/5 py-8 mt-12">
+      <div
+        class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500"
+      >
+        <p>
+          &copy; 2026
+          <a
+            href="https://rbeverything.com"
+            class="hover:text-slate-300 transition-colors"
+            >RBeverything</a
+          >. All rights reserved.
+        </p>
+        <div class="flex items-center gap-4">
+          <a
+            href="https://rbeverything.com"
+            class="hover:text-slate-300 transition-colors"
+            >Home</a
+          >
+          <a
+            href="https://rbeverything.com/insights"
+            class="hover:text-slate-300 transition-colors"
+            >Insights</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ─── App Script ────────────────────────────────────────────────────── -->
+    <script src="./assets/js/base64-app.js"></script>
+  </body>
+</html>

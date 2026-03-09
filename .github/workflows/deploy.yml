@@ -1,0 +1,32 @@
+name: Deploy to cPanel — base64tools
+
+on:
+  push:
+    branches: [main]
+
+  # Allow manual deploy from GitHub Actions UI
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: FTP Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy static files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./
+          server-dir: /base64tools/
+          # Exclude dev/meta files — only ship the actual site files
+          exclude: |
+            **/.git*
+            **/.github*
+            **/README*
+            **/node_modules*
